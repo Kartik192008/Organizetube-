@@ -37,5 +37,9 @@ export function useTheme() {
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  return { theme, setTheme, THEME_CONFIGS };
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  return { theme, setTheme, toggleTheme, THEME_CONFIGS };
 }
