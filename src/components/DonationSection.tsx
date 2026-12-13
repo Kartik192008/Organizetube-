@@ -9,8 +9,8 @@ export default function DonationSection() {
 
   const handleUnlock = (tier: FeatureTier) => {
     unlockFeature(tier.id as PremiumFeature);
-    setJustUnlocked(tier.id);
-    setTimeout(() => setJustUnlocked(null), 3000);
+    // Reload to apply changes if needed (e.g. state sync)
+    window.location.reload();
   };
 
   return (

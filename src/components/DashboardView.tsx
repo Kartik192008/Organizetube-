@@ -62,41 +62,6 @@ export default function DashboardView({
     <div className="animate-fade-up">
       <StatsStrip stats={stats} />
 
-      <div className="mt-8">
-        <DonationSection />
-      </div>
-
-      {todayNote && (
-        <div className="mt-6 border-2 border-accent-500 bg-accent-50 p-4">
-          <div className="text-xs font-semibold uppercase tracking-wide text-accent-600 mb-1">
-            Today's Note — {new Date(todayNote.note_date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-          </div>
-          <div className="text-sm text-primary-900 whitespace-pre-wrap">{todayNote.content}</div>
-          <div className="text-xs text-primary-500 mt-2">
-            {todayNote.updated_at && `Updated: ${new Date(todayNote.updated_at).toLocaleString()}`}
-          </div>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-4 py-8 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-5xl text-primary-900 sm:text-6xl">Your Study Hub</h1>
-          <p className="text-sm text-primary-500">
-            {totalCourses === 0
-              ? 'Start by adding a video or playlist.'
-              : `${totalCourses} ${totalCourses === 1 ? 'course' : 'courses'} saved`}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          className="flex h-12 items-center justify-center gap-2 bg-accent-500 px-5 font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-accent-600 hover:shadow-[4px_4px_0_0_#0A0A0A]"
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
-          Add Course
-        </button>
-      </div>
-
       {totalCourses === 0 ? (
         <EmptyState onAdd={() => setAddOpen(true)} />
       ) : courses.length === 0 ? (
@@ -117,6 +82,10 @@ export default function DashboardView({
           </div>
         </div>
       )}
+
+      <div className="mt-12">
+        <DonationSection />
+      </div>
 
       {addOpen && (
         <AddCourseModal
