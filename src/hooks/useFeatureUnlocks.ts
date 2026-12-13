@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 
+const STORAGE_KEY = 'organizer-feature-unlocks';
+
 export type PremiumFeature =
   | 'dark-mode'
   | 'all-themes'
   | 'reports'
   | 'video-details'
   | 'premium';
-
-const STORAGE_KEY = 'organizer-feature-unlocks';
 
 export function useFeatureUnlocks() {
   const [unlockedFeatures, setUnlockedFeatures] = useState<Set<PremiumFeature>>(new Set());
@@ -28,8 +28,8 @@ export function useFeatureUnlocks() {
     setUnlockedFeatures((prev) => {
       const next = new Set(prev);
       next.add(feature);
+      // Premium unlocks everything
       if (feature === 'premium') {
-        // Premium unlocks everything
         next.add('dark-mode');
         next.add('all-themes');
         next.add('reports');
