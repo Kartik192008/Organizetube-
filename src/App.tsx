@@ -14,6 +14,13 @@ import SeasonsView from '@/components/SeasonsView';
 import { useLibrary } from '@/hooks/useLibrary';
 import { useAuth } from '@/hooks/useAuth';
 import { computeStats, courseProgress, groupLessonsByCourse } from '@/lib/stats';
+import {
+  addSingleLessonToCourse,
+  addLessonsToCourse,
+  deleteLesson,
+} from '@/lib/library';
+import { supabase } from '@/lib/supabase';
+import { importYoutubeLink } from '@/lib/importYoutube';
 
 export default function App() {
   const { status: authStatus, user, signInWithGitHub, signInWithGoogle, signOut } = useAuth();
@@ -182,6 +189,37 @@ export default function App() {
                 onDeleted={async () => {
                   goHome();
                   await refresh();
+                }}
+                onAddLesson={async ({ youtubeId, title }) => {
+                  if (!userId) throw new Error('Not signed in.');
+                  await addSingleLessonToCourse(
+                    selectedCourse.id,
+                    userId,
+                    { youtubeId, title },
+                    courseLessons.length,
+                  );
+                  await refresh();
+                }}
+                onDeleteLesson={async (lessonId) => {
+                  await deleteLesson(lessonId);
+                  await refresh();
+                }}
+                onResyncPlaylist={async () => {
+                  if (!userId) throw new Error('Not signed in.');
+                  // Re-import the playlist to fetch new videos, dedupe missing ones
+                  const result = await importYoutubeLink(selectedCourse.source_url);
+                  const existing = new Set(courseLessons.map((l) => l.youtube_id));
+                  const newLessons = result.lessons.filter(
+                    (l) => !existing.has(l.youtubeId),
+                  );
+                  if (newLessons.length === 0) return { added: 0 };
+                  await addLessonsToCourse(
+                    selectedCourse.id,
+                    userId,
+                    newLessons,
+                    courseLessons.length,
+                  );
+                  return { added: newLessons.length };
                 }}
               />
             ) : null}

@@ -114,3 +114,44 @@ export async function deleteCourse(courseId: string): Promise<void> {
   const { error } = await supabase.from('courses').delete().eq('id', courseId);
   if (error) throw new Error('Could not delete the course. Please try again.');
 }
+
+export async function deleteLesson(lessonId: string): Promise<void> {
+  const { error } = await supabase.from('lessons').delete().eq('id', lessonId);
+  if (error) throw new Error('Could not delete the video. Please try again.');
+}
+
+export async function addSingleLessonToCourse(
+  courseId: string,
+  userId: string,
+  lesson: { youtubeId: string; title: string },
+  position: number,
+): Promise<void> {
+  const { error } = await supabase.from('lessons').insert({
+    course_id: courseId,
+    user_id: userId,
+    youtube_id: lesson.youtubeId,
+    title: lesson.title,
+    position,
+  });
+  if (error) throw new Error('Could not add the video. Please try again.');
+}
+
+export async function addLessonsToCourse(
+  courseId: string,
+  userId: string,
+  lessons: { youtubeId: string; title: string }[],
+  startPosition: number,
+): Promise<number> {
+  if (lessons.length === 0) return 0;
+  const { error } = await supabase.from('lessons').insert(
+    lessons.map((l, i) => ({
+      course_id: courseId,
+      user_id: userId,
+      youtube_id: l.youtubeId,
+      title: l.title,
+      position: startPosition + i,
+    })),
+  );
+  if (error) throw new Error('Could not add the videos. Please try again.');
+  return lessons.length;
+}

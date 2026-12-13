@@ -43,7 +43,7 @@ export default function SeasonsView({ userId, courses, lessons, onBack }: Season
     start_date: '',
     end_date: '',
     target_lessons: '',
-    course_ids: '' as string[],
+    course_ids: [] as string[],
   });
 
   const loadSeasons = useCallback(() => {
