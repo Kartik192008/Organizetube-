@@ -35,6 +35,15 @@ export function useFeatureUnlocks() {
         next.add('reports');
         next.add('video-details');
       }
+
+      // When dark-mode is unlocked, switch theme to dark immediately
+      if (feature === 'dark-mode') {
+        const root = document.documentElement;
+        root.classList.add('theme-dark');
+        root.classList.add('dark');
+        localStorage.setItem('organizer-theme', 'dark');
+      }
+
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
       return next;
     });

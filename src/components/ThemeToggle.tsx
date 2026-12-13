@@ -8,7 +8,7 @@ export default function ThemeToggle() {
   const { isFeatureUnlocked } = useFeatureUnlocks();
   const [open, setOpen] = useState(false);
 
-  const hasDarkMode = isFeatureUnlocked('dark-mode') || isFeatureUnlocked('dark-mode');
+  const hasDarkMode = isFeatureUnlocked('dark-mode');
   const hasAllThemes = isFeatureUnlocked('all-themes');
 
   const unlockedThemes: Theme[] = ['light'];

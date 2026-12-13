@@ -1,12 +1,16 @@
 import { BookOpen, Clock, Flame, FileText } from 'lucide-react';
 import type { LibraryStats } from '@/lib/stats';
 import { formatMinutes } from '@/lib/format';
+import { useFeatureUnlocks } from '@/hooks/useFeatureUnlocks';
 
 type StatsStripProps = {
   stats: LibraryStats;
 };
 
 export default function StatsStrip({ stats }: StatsStripProps) {
+  const { isFeatureUnlocked } = useFeatureUnlocks();
+  const hasReports = isFeatureUnlocked('reports');
+
   const items = [
         {
           icon: Flame,
@@ -23,12 +27,15 @@ export default function StatsStrip({ stats }: StatsStripProps) {
           value: `${stats.activeCourses}`,
           label: stats.activeCourses === 1 ? 'course active' : 'courses active',
         },
-        {
-          icon: FileText,
-          value: `${stats.reportsGenerated}`,
-          label: 'Reports of the Day',
-        },
-      ];
+      ].filter(Boolean);
+
+  if (hasReports) {
+    items.push({
+      icon: FileText,
+      value: `${stats.reportsGenerated}`,
+      label: 'Reports of the Day',
+    });
+  }
 
   return (
     <section
