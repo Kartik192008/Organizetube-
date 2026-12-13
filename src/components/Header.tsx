@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, LogOut, Calendar, Target, School, Menu, X } from 'lucide-react';
+import { Search, LogOut, Calendar, Menu, X } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 
 type HeaderProps = {
@@ -9,8 +9,6 @@ type HeaderProps = {
   user: { email?: string | null; user_metadata?: { full_name?: string | null; avatar_url?: string | null } } | null;
   onSignOut: () => void;
   onCalendar: () => void;
-  onOkSchool: () => void;
-  onSeason: () => void;
 };
 
 export default function Header({
@@ -20,8 +18,6 @@ export default function Header({
   user,
   onSignOut,
   onCalendar,
-  onOkSchool,
-  onSeason,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -64,22 +60,6 @@ export default function Header({
               >
                 <Calendar className="h-4 w-4" />
                 Calendar
-              </button>
-              <button
-                type="button"
-                onClick={onSeason}
-                className="flex items-center gap-1 text-sm font-semibold text-primary-600 transition-colors hover:text-primary-900"
-              >
-                <Target className="h-4 w-4" />
-                Season
-              </button>
-              <button
-                type="button"
-                onClick={onOkSchool}
-                className="flex items-center gap-1 text-sm font-semibold text-primary-600 transition-colors hover:text-primary-900"
-              >
-                <School className="h-4 w-4" />
-                OkSchool
               </button>
             </nav>
           </div>
@@ -155,7 +135,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => handleNavClick(onHome)}
-              className="flex items-center gap-2 rounded px-3 py-2 text-left text-sm font-semibold text-primary-900 hover:bg-primary-100"
+              className="rounded px-3 py-2 text-left text-sm font-semibold text-primary-900 hover:bg-primary-100"
             >
               Dashboard
             </button>
@@ -166,22 +146,6 @@ export default function Header({
             >
               <Calendar className="h-4 w-4" />
               Calendar
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavClick(onSeason)}
-              className="flex items-center gap-2 rounded px-3 py-2 text-left text-sm font-semibold text-primary-600 hover:bg-primary-100 hover:text-primary-900"
-            >
-              <Target className="h-4 w-4" />
-              Season
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavClick(onOkSchool)}
-              className="flex items-center gap-2 rounded px-3 py-2 text-left text-sm font-semibold text-primary-600 hover:bg-primary-100 hover:text-primary-900"
-            >
-              <School className="h-4 w-4" />
-              OkSchool
             </button>
           </nav>
         )}

@@ -230,12 +230,11 @@ export default function CourseDetailView({
             )}
             <button
               type="button"
-              onClick={() => setAddingLesson(true)}
-              disabled={addingLesson}
-              className="flex h-10 items-center gap-2 px-3 py-1 border border-primary-200 rounded-md text-sm font-medium text-primary-600 transition-colors hover:bg-primary-50 disabled:opacity-50"
+              onClick={() => setAddingLesson((prev) => !prev)}
+              className="flex h-10 items-center gap-2 px-3 py-1 border border-primary-200 rounded-md text-sm font-medium text-primary-600 transition-colors hover:bg-primary-50"
             >
               <Plus className="h-4 w-4" />
-              <span>Add video</span>
+              <span>{addingLesson ? 'Cancel' : 'Add video'}</span>
             </button>
           </div>
         </div>
