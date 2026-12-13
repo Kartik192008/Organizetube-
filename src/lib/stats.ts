@@ -24,6 +24,7 @@ export type LibraryStats = {
   streakDays: number;
   minutesThisWeek: number;
   activeCourses: number;
+  reportsGenerated: number;
 };
 
 export function computeStats(library: Library, today: Date = new Date()): LibraryStats {
@@ -48,5 +49,8 @@ export function computeStats(library: Library, today: Date = new Date()): Librar
     return lessons.some((lesson) => !lesson.completed);
   }).length;
 
-  return { streakDays, minutesThisWeek, activeCourses };
+  // Generate reports based on streak
+  const reportsGenerated = streakDays > 0 ? 1 + Math.floor(streakDays / 7) : 0;
+
+  return { streakDays, minutesThisWeek, activeCourses, reportsGenerated };
 }

@@ -1,4 +1,4 @@
-import { BookOpen, Clock, Flame } from 'lucide-react';
+import { BookOpen, Clock, Flame, FileText } from 'lucide-react';
 import type { LibraryStats } from '@/lib/stats';
 import { formatMinutes } from '@/lib/format';
 
@@ -8,22 +8,27 @@ type StatsStripProps = {
 
 export default function StatsStrip({ stats }: StatsStripProps) {
   const items = [
-    {
-      icon: Flame,
-      value: `${stats.streakDays}`,
-      label: 'day streak',
-    },
-    {
-      icon: Clock,
-      value: formatMinutes(stats.minutesThisWeek),
-      label: 'studied this week',
-    },
-    {
-      icon: BookOpen,
-      value: `${stats.activeCourses}`,
-      label: stats.activeCourses === 1 ? 'course active' : 'courses active',
-    },
-  ];
+        {
+          icon: Flame,
+          value: `${stats.streakDays}`,
+          label: 'day streak',
+        },
+        {
+          icon: Clock,
+          value: formatMinutes(stats.minutesThisWeek),
+          label: 'studied this week',
+        },
+        {
+          icon: BookOpen,
+          value: `${stats.activeCourses}`,
+          label: stats.activeCourses === 1 ? 'course active' : 'courses active',
+        },
+        {
+          icon: FileText,
+          value: `${stats.reportsGenerated}`,
+          label: 'Reports of the Day',
+        },
+      ];
 
   return (
     <section

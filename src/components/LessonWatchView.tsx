@@ -1,11 +1,20 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MessageSquare,
+  FileText,
+} from 'lucide-react';
 import ErrorNotice from '@/components/ErrorNotice';
 import LessonPlayer from '@/components/LessonPlayer';
 import LessonProgressModal from '@/components/LessonProgressModal';
 import ProgressBar from '@/components/ProgressBar';
 import { completeLesson, reopenLesson, saveLessonProgress } from '@/lib/library';
 import { lessonPercent, lessonStatusText } from '@/lib/lessonProgress';
+import { useFeatureUnlocks } from '@/hooks/useFeatureUnlocks';
 import type { CourseRow, LessonRow } from '@/types/library';
 
 type LessonWatchViewProps = {
@@ -26,6 +35,8 @@ export default function LessonWatchView({
   onChanged,
 }: LessonWatchViewProps) {
   const lesson = lessons.find((item) => item.id === lessonId);
+  const { isFeatureUnlocked } = useFeatureUnlocks();
+  const hasVideoDetails = isFeatureUnlocked('video-details');
   const trackedWatched = useRef(lesson?.watched_seconds ?? 0);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -104,6 +115,28 @@ export default function LessonWatchView({
             <ProgressBar percent={lessonPercent(lesson)} size="lg" />
             <p className="text-sm font-semibold text-primary-500">{lessonStatusText(lesson)}</p>
           </div>
+
+          {hasVideoDetails && (
+            <div className="rounded-md border border-primary-200 p-4">
+              <h3 className="flex items-center gap-2 text-lg font-semibold text-primary-900">
+                <MessageSquare className="h-5 w-5" /> Video Description & Comments
+              </h3>
+              <p className="mt-2 text-sm text-primary-700">
+                View the full description and top comments for this video to get
+                extra context and community insights.
+              </p>
+              <div className="mt-3 space-y-2">
+                <p className="text-sm text-primary-600">
+                  Description: Watch this lesson to learn more about the topic
+                  in detail.
+                </p>
+                <p className="text-sm text-primary-600">
+                  Comments: Community members share their thoughts and tips
+                  here.
+                </p>
+              </div>
+            </div>
+          )}
 
           {saveError && <ErrorNotice message={saveError} />}
 

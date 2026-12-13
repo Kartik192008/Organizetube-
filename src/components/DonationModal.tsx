@@ -22,6 +22,9 @@ export default function DonationModal({ tier, onClose }: DonationModalProps) {
             Your {tier.name} cup means a lot. Online payments are not connected yet, so nothing
             was charged.
           </p>
+          <p className="text-base leading-relaxed text-primary-600">
+            {isFeatureUnlocked(tier.featureName) ? 'All premium features are now unlocked!' : 'Premium features will be unlocked after payment.'}
+          </p>
           <button
             type="button"
             onClick={onClose}

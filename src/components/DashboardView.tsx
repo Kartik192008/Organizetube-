@@ -25,6 +25,7 @@ export default function DashboardView({
   totalCourses,
   progressByCourse,
   stats,
+  lessons,
   onOpenCourse,
   onCourseSaved,
   userId,
@@ -112,8 +113,6 @@ export default function DashboardView({
           </div>
         </div>
       )}
-
-      <DonationSection />
 
       {addOpen && (
         <AddCourseModal
