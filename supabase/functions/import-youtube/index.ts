@@ -48,7 +48,8 @@ function parseYouTubeUrl(raw: string): Parsed | null {
   }
   if (host !== "youtube.com") return null;
 
-  if (url.pathname === "/playlist" && list && PLAYLIST_ID.test(list)) {
+  // Check for playlist parameter first to handle video-in-playlist links
+  if (list && PLAYLIST_ID.test(list)) {
     return { kind: "playlist", id: list };
   }
   if (v && VIDEO_ID.test(v)) return { kind: "video", id: v };
@@ -56,7 +57,6 @@ function parseYouTubeUrl(raw: string): Parsed | null {
   const shortMatch = url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/);
   if (shortMatch) return { kind: "video", id: shortMatch[1] };
 
-  if (list && PLAYLIST_ID.test(list)) return { kind: "playlist", id: list };
   return null;
 }
 
@@ -99,18 +99,15 @@ async function importVideo(id: string): Promise<ImportResult> {
   };
 }
 
-// Playlist items arrive as "lockupViewModel" blocks, both in the page HTML and in
-// continuation responses. Each block carries its video ID and its title.
 function extractLockupVideos(text: string): Lesson[] {
   const found: Lesson[] = [];
-  // Try multiple patterns for different YouTube layouts
   const patterns = [
     /"videoId":"([\w-]{11})".*?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"/gs,
     /"videoId":"([\w-]{11})","title":\{"simpleText":"((?:[^"\\]|\\.)*)"/gs,
     /"contentId":"([\w-]{11})".*?"title":\{"content":"((?:[^"\\]|\\.)*)"/gs,
     /"lockupViewModel":\{[^}]*?"contentId":"([\w-]{11})"[^}]*?"title":\{[^}]*?"content":"((?:[^"\\]|\\.)*)"/gs,
   ];
-  
+
   for (const pattern of patterns) {
     const matches = [...text.matchAll(pattern)];
     for (const match of matches) {
@@ -121,8 +118,7 @@ function extractLockupVideos(text: string): Lesson[] {
       });
     }
   }
-  
-  // Fallback: look for videoRenderer
+
   if (found.length === 0) {
     const blocks = text.split('"videoRenderer":{').slice(1);
     for (const block of blocks) {
@@ -136,8 +132,7 @@ function extractLockupVideos(text: string): Lesson[] {
       });
     }
   }
-  
-  // Another fallback: look for playlistVideoRenderer
+
   if (found.length === 0) {
     const blocks = text.split('"playlistVideoRenderer":{').slice(1);
     for (const block of blocks) {
@@ -151,7 +146,7 @@ function extractLockupVideos(text: string): Lesson[] {
       });
     }
   }
-  
+
   return found;
 }
 
@@ -213,7 +208,6 @@ async function importPlaylist(id: string): Promise<ImportResult> {
   }
 
   if (lessons.length === 0) {
-    // Try alternative approach: fetch with different headers
     const res2 = await fetch(`https://www.youtube.com/playlist?list=${id}&hl=en`, {
       headers: { "User-Agent": BROWSER_USER_AGENT, "Accept-Language": "en-US,en;q=0.9" },
     });

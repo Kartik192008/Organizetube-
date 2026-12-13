@@ -1,17 +1,49 @@
-const host = url.hostname.replace(/^(www|m)\./, "");
-const list = url.searchParams.get("list");
-const v = url.searchParams.get("v");
+import type { ImportResult } from '@/types/library';
 
-if (host === "youtu.be") {
-  const id = url.pathname.slice(1);
-  return VIDEO_ID.test(id) ? { kind: "video", id } : null;
+const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/import-youtube`;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+function isImportResult(value: unknown): value is ImportResult {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  if (candidate.kind !== 'video' && candidate.kind !== 'playlist') return false;
+  if (typeof candidate.title !== 'string' || typeof candidate.thumbnailUrl !== 'string') return false;
+  if (!Array.isArray(candidate.lessons) || candidate.lessons.length === 0) return false;
+  return candidate.lessons.every(
+    (lesson) =>
+      lesson &&
+      typeof lesson === 'object' &&
+      typeof (lesson as Record<string, unknown>).youtubeId === 'string' &&
+      typeof (lesson as Record<string, unknown>).title === 'string',
+  );
 }
-if (host !== "youtube.com") return null;
 
-// Check for playlist parameter first
-if (list && PLAYLIST_ID.test(list)) {
-  return { kind: "playlist", id: list };
+export async function importYoutubeLink(url: string): Promise<ImportResult> {
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${anonKey}`,
+        apikey: anonKey,
+      },
+      body: JSON.stringify({ url }),
+    });
+  } catch {
+    throw new Error('Network error. Check your connection and try again.');
+  }
+
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      body && typeof body === 'object' && typeof (body as { error?: unknown }).error === 'string'
+        ? (body as { error: string }).error
+        : 'The import failed. Please try again.';
+    throw new Error(message);
+  }
+
+  if (!isImportResult(body)) throw new Error('Unexpected response from the import service.');
+  return body;
 }
-
-// Then check for video parameter
-if (v && VIDEO_ID.test(v)) return { kind: "video", id: v };
