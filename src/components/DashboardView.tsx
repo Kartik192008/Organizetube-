@@ -62,6 +62,10 @@ export default function DashboardView({
     <div className="animate-fade-up">
       <StatsStrip stats={stats} />
 
+      <div className="mt-8">
+        <DonationSection />
+      </div>
+
       {todayNote && (
         <div className="mt-6 border-2 border-accent-500 bg-accent-50 p-4">
           <div className="text-xs font-semibold uppercase tracking-wide text-accent-600 mb-1">
