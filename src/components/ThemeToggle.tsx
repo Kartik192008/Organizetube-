@@ -14,7 +14,7 @@ export default function ThemeToggle() {
   const unlockedThemes: Theme[] = ['light'];
   if (hasDarkMode) unlockedThemes.push('dark');
   if (hasAllThemes) {
-    unlockedThemes.push('sunset', 'ocean', 'forest', 'midnight');
+    unlockedThemes.push('sunset', 'ocean', 'forest', 'midnight', 'indigo', 'rose');
   }
 
   const handleSelect = (t: Theme) => {

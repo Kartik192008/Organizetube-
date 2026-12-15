@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import Modal from '@/components/Modal';
 import type { DonationTier } from '@/lib/donationTiers';
+import { useFeatureUnlocks, type PremiumFeature } from '@/hooks/useFeatureUnlocks';
 
 type DonationModalProps = {
   tier: DonationTier;
@@ -10,6 +11,20 @@ type DonationModalProps = {
 
 export default function DonationModal({ tier, onClose }: DonationModalProps) {
   const [thanked, setThanked] = useState(false);
+  const { unlockFeature, isFeatureUnlocked } = useFeatureUnlocks();
+
+  const handleDonate = () => {
+    const featureMap: Record<string, PremiumFeature> = {
+      espresso: 'dark-mode',
+      latte: 'all-themes',
+      cappuccino: 'reports',
+      mocha: 'video-details',
+      mega: 'premium',
+    };
+    const feature = featureMap[tier.id];
+    if (feature) unlockFeature(feature);
+    setThanked(true);
+  };
 
   if (thanked) {
     return (
@@ -23,7 +38,7 @@ export default function DonationModal({ tier, onClose }: DonationModalProps) {
             was charged.
           </p>
           <p className="text-base leading-relaxed text-primary-600">
-            {isFeatureUnlocked(tier.featureName) ? 'All premium features are now unlocked!' : 'Premium features will be unlocked after payment.'}
+            {isFeatureUnlocked('premium') ? 'All premium features are now unlocked!' : 'Premium features will be unlocked after payment.'}
           </p>
           <button
             type="button"
@@ -53,7 +68,7 @@ export default function DonationModal({ tier, onClose }: DonationModalProps) {
         <div className="flex flex-col gap-3">
           <button
             type="button"
-            onClick={() => setThanked(true)}
+            onClick={handleDonate}
             className="flex h-12 items-center justify-center bg-accent-500 font-semibold text-white transition-colors hover:bg-accent-600"
           >
             Donate ₹{tier.amount}
