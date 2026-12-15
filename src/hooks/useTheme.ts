@@ -6,7 +6,9 @@ export type Theme =
   | 'sunset'
   | 'ocean'
   | 'forest'
-  | 'midnight';
+  | 'midnight'
+  | 'indigo'
+  | 'rose';
 
 const STORAGE_KEY = 'organizer-theme';
 
@@ -17,6 +19,8 @@ const THEME_CONFIGS: Record<Theme, { label: string; previewColor: string }> = {
   ocean: { label: 'Ocean', previewColor: '#2193b0' },
   forest: { label: 'Forest', previewColor: '#43c6ac' },
   midnight: { label: 'Midnight', previewColor: '#1e3c72' },
+  indigo: { label: 'Indigo', previewColor: '#6366f1' },
+  rose: { label: 'Rose', previewColor: '#ec4899' },
 };
 
 function readInitialTheme(): Theme {
