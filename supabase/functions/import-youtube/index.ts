@@ -11,7 +11,7 @@ const BROWSER_USER_AGENT =
 const MAX_PLAYLIST_PAGES = 20;
 
 type Parsed = { kind: "video" | "playlist"; id: string };
-type Lesson = { youtubeId: string; title: string };
+type Lesson = { youtubeId: string; title: string; description: string | null };
 type ImportResult = {
   kind: "video" | "playlist";
   title: string;
@@ -81,21 +81,35 @@ function decodeJsonString(raw: string): string {
 
 async function importVideo(id: string): Promise<ImportResult> {
   const watchUrl = `https://www.youtube.com/watch?v=${id}`;
-  const res = await fetch(
-    `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
-  );
-  if (res.status === 404 || res.status === 401) {
-    throw new ImportError(404, "That video could not be found. Check the link and try again.");
-  }
-  if (!res.ok) throw new Error(`oEmbed responded with ${res.status}`);
 
-  const data = await res.json();
-  const title = typeof data?.title === "string" && data.title.trim() ? data.title : "Untitled video";
+  // Fetch video page to get both title and description
+  const res = await fetch(watchUrl, {
+    headers: { "User-Agent": BROWSER_USER_AGENT, "Accept-Language": "en-US,en;q=0.9" },
+  });
+  if (!res.ok) {
+    if (res.status === 404) {
+      throw new ImportError(404, "That video could not be found. Check the link and try again.");
+    }
+    throw new Error(`Video page responded with ${res.status}`);
+  }
+
+  const html = await res.text();
+
+  // Extract title
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/);
+  const title = titleMatch?.[1]?.replace(/\s*-\s*YouTube\s*$/, "").trim() || "Untitled video";
+
+  // Extract description from meta tag
+  const descMatch = html.match(/<meta name="description" content="([^"]*)"/);
+  const description = descMatch?.[1]
+    ? decodeEntities(descMatch[1]).trim().slice(0, 5000)
+    : null;
+
   return {
     kind: "video",
-    title,
+    title: decodeEntities(title),
     thumbnailUrl: thumbnailFor(id),
-    lessons: [{ youtubeId: id, title }],
+    lessons: [{ youtubeId: id, title: decodeEntities(title), description }],
   };
 }
 
@@ -115,6 +129,7 @@ function extractLockupVideos(text: string): Lesson[] {
       found.push({
         youtubeId: match[1],
         title,
+        description: null,
       });
     }
   }
@@ -129,6 +144,7 @@ function extractLockupVideos(text: string): Lesson[] {
       found.push({
         youtubeId: idMatch[1],
         title,
+        description: null,
       });
     }
   }
@@ -143,6 +159,7 @@ function extractLockupVideos(text: string): Lesson[] {
       found.push({
         youtubeId: idMatch[1],
         title,
+        description: null,
       });
     }
   }

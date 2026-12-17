@@ -126,8 +126,7 @@ export default function LessonWatchView({
             </p>
             <div className="mt-3 space-y-2">
               <p className="text-sm text-primary-600">
-                Description: Watch this lesson to learn more about the topic
-                in detail.
+                Description: {lesson.description?.trim() ? lesson.description : 'No description available for this video.'}
               </p>
               <p className="text-sm text-primary-600">
                 Comments: Community members share their thoughts and tips

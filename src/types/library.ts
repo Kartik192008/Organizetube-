@@ -16,6 +16,7 @@ export type LessonRow = {
   course_id: string;
   youtube_id: string;
   title: string;
+  description: string | null;
   position: number;
   completed: boolean;
   completed_at: string | null;
@@ -38,7 +39,7 @@ export type Library = {
   sessions: StudySessionRow[];
 };
 
-export type ImportedLesson = { youtubeId: string; title: string };
+export type ImportedLesson = { youtubeId: string; title: string; description: string | null };
 
 export type ImportResult = {
   kind: SourceKind;

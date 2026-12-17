@@ -47,6 +47,7 @@ export async function saveImportedCourse(source: string, result: ImportResult, u
       user_id: userId,
       youtube_id: lesson.youtubeId,
       title: lesson.title,
+      description: lesson.description,
       position: index,
     })),
   );
