@@ -116,27 +116,25 @@ export default function LessonWatchView({
             <p className="text-sm font-semibold text-primary-500">{lessonStatusText(lesson)}</p>
           </div>
 
-          {hasVideoDetails && (
-            <div className="rounded-md border border-primary-200 p-4">
-              <h3 className="flex items-center gap-2 text-lg font-semibold text-primary-900">
-                <MessageSquare className="h-5 w-5" /> Video Description & Comments
-              </h3>
-              <p className="mt-2 text-sm text-primary-700">
-                View the full description and top comments for this video to get
-                extra context and community insights.
+          <div className="rounded-md border border-primary-200 p-4">
+            <h3 className="flex items-center gap-2 text-lg font-semibold text-primary-900">
+              <MessageSquare className="h-5 w-5" /> Video Description & Comments
+            </h3>
+            <p className="mt-2 text-sm text-primary-700">
+              View the full description and top comments for this video to get
+              extra context and community insights.
+            </p>
+            <div className="mt-3 space-y-2">
+              <p className="text-sm text-primary-600">
+                Description: Watch this lesson to learn more about the topic
+                in detail.
               </p>
-              <div className="mt-3 space-y-2">
-                <p className="text-sm text-primary-600">
-                  Description: Watch this lesson to learn more about the topic
-                  in detail.
-                </p>
-                <p className="text-sm text-primary-600">
-                  Comments: Community members share their thoughts and tips
-                  here.
-                </p>
-              </div>
+              <p className="text-sm text-primary-600">
+                Comments: Community members share their thoughts and tips
+                here.
+              </p>
             </div>
-          )}
+          </div>
 
           {saveError && <ErrorNotice message={saveError} />}
 
